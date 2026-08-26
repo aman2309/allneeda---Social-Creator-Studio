@@ -3,6 +3,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_client.dart';
 import '../models/notification_model.dart';
+import '../models/system_notification_model.dart';
 import 'notification_remote_data_source.dart';
 
 /// Notification remote data source implementation
@@ -151,6 +152,85 @@ class NotificationRemoteDataSourceImpl implements NotificationRemoteDataSource {
       if (e is ServerException || e is NetworkException) {
         rethrow;
       }
+      throw ServerException('Unexpected error: ${e.toString()}');
+    }
+  }
+
+  @override
+  Future<SystemNotificationsListResult> getSystemNotifications({
+    String category = 'all',
+    int page = 1,
+    int limit = 20,
+  }) async {
+    try {
+      final response = await _dioClient.get(
+        ApiEndpoints.systemNotifications,
+        queryParameters: {
+          'category': category,
+          'page': page,
+          'limit': limit,
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data is Map<String, dynamic>) {
+          return SystemNotificationsListResult.fromJson(data);
+        }
+        throw const ServerException('Invalid response format');
+      } else {
+        throw ServerException(
+          'Failed to get system notifications',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) rethrow;
+      throw ServerException('Unexpected error: ${e.toString()}');
+    }
+  }
+
+  @override
+  Future<void> markSystemNotificationRead(String notificationId) async {
+    try {
+      final response = await _dioClient.put(
+        ApiEndpoints.markSystemNotificationRead(notificationId),
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throw ServerException(
+          'Failed to mark notification as read',
+          statusCode: response.statusCode,
+        );
+      }
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        throw NetworkException(e.message ?? 'Network error occurred');
+      }
+      throw ServerException(
+        e.response?.data?['message'] as String? ??
+            e.message ??
+            'Server error occurred',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      if (e is ServerException || e is NetworkException) rethrow;
       throw ServerException('Unexpected error: ${e.toString()}');
     }
   }

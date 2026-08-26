@@ -3,8 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/notification.dart';
 import '../../domain/entities/notifications_list_result.dart';
+import '../../domain/entities/system_notification.dart';
 import '../../domain/usecases/delete_notification.dart';
 import '../../domain/usecases/get_notifications.dart';
+import '../../domain/usecases/get_system_notifications.dart';
+import '../../domain/usecases/mark_system_notification_read.dart';
 import '../../domain/usecases/update_notification.dart';
 
 /// Owns the paginated notification list and its mutation state.
@@ -13,11 +16,15 @@ class NotificationProvider extends ChangeNotifier {
     this._getNotifications,
     this._deleteNotification,
     this._updateNotification,
+    this._getSystemNotifications,
+    this._markSystemNotificationRead,
   );
 
   final GetNotifications _getNotifications;
   final DeleteNotification _deleteNotification;
   final UpdateNotification _updateNotification;
+  final GetSystemNotifications _getSystemNotifications;
+  final MarkSystemNotificationRead _markSystemNotificationRead;
 
   static const int _defaultPageLimit = 10;
 
@@ -35,6 +42,26 @@ class NotificationProvider extends ChangeNotifier {
       List<Notification>.unmodifiable(_notifications);
   NotificationPagination? get pagination => _pagination;
   bool get hasNextPage => _pagination?.hasNextPage ?? false;
+
+  // ── System notifications state ──────────────────────────────────────
+  bool _systemLoading = false;
+  bool _systemLoadingMore = false;
+  Failure? _systemError;
+  List<SystemNotification> _systemNotifications = [];
+  int _systemCurrentPage = 1;
+  bool _systemHasNextPage = false;
+  String _systemCategory = 'all';
+
+  bool get systemLoading => _systemLoading;
+  bool get systemLoadingMore => _systemLoadingMore;
+  Failure? get systemError => _systemError;
+  List<SystemNotification> get systemNotifications =>
+      List<SystemNotification>.unmodifiable(_systemNotifications);
+  bool get systemHasNextPage => _systemHasNextPage;
+  String get systemCategory => _systemCategory;
+
+  int get systemLatestUnreadCount =>
+      _systemNotifications.where((n) => !n.isRead).length;
 
   Iterable<Notification> get unreadNotifications =>
       _notifications.where((notification) => !notification.isRead);
@@ -238,5 +265,95 @@ class NotificationProvider extends ChangeNotifier {
       (notification) => notification.notificationId == notificationId,
     );
     _latestNotificationIds.remove(notificationId);
+  }
+
+  // ── System notifications ──────────────────────────────────────────
+
+  /// Load system notifications (first page or append).
+  Future<void> loadSystemNotifications({
+    String category = 'all',
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final isFirstPage = page == 1;
+    _systemCategory = category;
+    _systemLoading = isFirstPage;
+    _systemLoadingMore = !isFirstPage;
+    if (isFirstPage) _systemError = null;
+    notifyListeners();
+
+    final result = await _getSystemNotifications(
+      GetSystemNotificationsParams(
+        category: category,
+        page: page,
+        limit: limit,
+      ),
+    );
+
+    result.fold(
+      (failure) => _systemError = failure,
+      (response) {
+        if (isFirstPage) {
+          _systemNotifications =
+              List<SystemNotification>.of(response.notifications);
+        } else {
+          final existingIds =
+              _systemNotifications.map((n) => n.id).toSet();
+          _systemNotifications = [
+            ..._systemNotifications,
+            ...response.notifications
+                .where((n) => existingIds.add(n.id)),
+          ];
+        }
+        _systemCurrentPage = response.currentPage;
+        _systemHasNextPage = response.hasNextPage;
+      },
+    );
+
+    _systemLoading = false;
+    _systemLoadingMore = false;
+    notifyListeners();
+  }
+
+  /// Load next page of system notifications.
+  Future<void> loadMoreSystemNotifications() async {
+    if (_systemLoading || _systemLoadingMore || !_systemHasNextPage) return;
+    await loadSystemNotifications(
+      category: _systemCategory,
+      page: _systemCurrentPage + 1,
+    );
+  }
+
+  /// Refresh system notifications (resets to page 1).
+  Future<void> refreshSystemNotifications() async {
+    await loadSystemNotifications(category: _systemCategory);
+  }
+
+  /// Mark a system notification as read.
+  Future<bool> markSystemNotificationAsRead(String notificationId) async {
+    final result = await _markSystemNotificationRead(notificationId);
+    return result.fold(
+      (failure) {
+        _systemError = failure;
+        notifyListeners();
+        return false;
+      },
+      (_) {
+        final index =
+            _systemNotifications.indexWhere((n) => n.id == notificationId);
+        if (index != -1) {
+          _systemNotifications[index] =
+              _systemNotifications[index].copyWith(isRead: true);
+        }
+        notifyListeners();
+        return true;
+      },
+    );
+  }
+
+  /// Clear system notification error.
+  void clearSystemError() {
+    _systemError = null;
+    notifyListeners();
   }
 }

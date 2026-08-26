@@ -58,6 +58,8 @@ import 'package:mr_amani_customer_app/features/chat/domain/entities/chat_convers
 import 'package:mr_amani_customer_app/core/presentation/pages/social/explore/social_search_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/marketing/allneeda_marketing_hub_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/notfication/social_notifications_page.dart';
+import 'package:mr_amani_customer_app/features/notifications/domain/entities/system_notification.dart';
+import 'package:mr_amani_customer_app/features/notifications/presentation/pages/system_notification_detail_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_analytics_insights_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_cart_page.dart';
 import 'package:mr_amani_customer_app/core/presentation/pages/social/other/social_emotion_result_page.dart';
@@ -2043,6 +2045,15 @@ class AppRouter {
         path: AppRoutes.socialNotifications,
         name: 'socialNotifications',
         builder: (context, state) => const SocialNotificationPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.systemNotificationDetail,
+        name: 'systemNotificationDetail',
+        builder: (context, state) {
+          final notification =
+              state.extra as SystemNotification;
+          return SystemNotificationDetailPage(notification: notification);
+        },
       ),
       GoRoute(
         path: AppRoutes.profileDetail,

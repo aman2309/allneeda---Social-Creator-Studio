@@ -114,6 +114,8 @@ import '../../features/notifications/data/repositories/notification_repository_i
 import '../../features/notifications/domain/repositories/notification_repository.dart';
 import '../../features/notifications/domain/usecases/delete_notification.dart';
 import '../../features/notifications/domain/usecases/get_notifications.dart';
+import '../../features/notifications/domain/usecases/get_system_notifications.dart';
+import '../../features/notifications/domain/usecases/mark_system_notification_read.dart';
 import '../../features/notifications/domain/usecases/update_notification.dart';
 import '../../features/notifications/presentation/providers/notification_provider.dart';
 import '../../features/onboarding/data/datasources/interest_remote_data_source.dart';
@@ -783,6 +785,8 @@ Future<void> init() async {
   sl.registerLazySingleton(() => GetNotifications(sl()));
   sl.registerLazySingleton(() => DeleteNotification(sl()));
   sl.registerLazySingleton(() => UpdateNotification(sl()));
+  sl.registerLazySingleton(() => GetSystemNotifications(sl()));
+  sl.registerLazySingleton(() => MarkSystemNotificationRead(sl()));
 
   // Notification feature - Providers
   sl.registerLazySingleton(
@@ -790,6 +794,8 @@ Future<void> init() async {
       sl<GetNotifications>(),
       sl<DeleteNotification>(),
       sl<UpdateNotification>(),
+      sl<GetSystemNotifications>(),
+      sl<MarkSystemNotificationRead>(),
     ),
   );
 

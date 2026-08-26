@@ -301,6 +301,8 @@ class AppRoutes {
   static const String foodEventDetails = '/stripe_payment_social/event-details';
   static const String notifications = '/notifications';
   static const String socialNotifications = '/social/notifications';
+  static const String systemNotificationDetail =
+      '/social/notifications/system-detail';
   static const String groceryEssentials = '/grocery-essentials';
   static const String groceryStoreDetail = '/grocery-store-detail';
   static const String jobsComingSoon = '/jobs-coming-soon';

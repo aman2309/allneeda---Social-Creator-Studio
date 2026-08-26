@@ -91,6 +91,10 @@ class ApiEndpoints {
       '${AppConstants.chatApiBaseUrl}/users/search';
   static String get chatNotificationDispatch =>
       '${AppConstants.chatApiBaseUrl}/notifications/dispatch';
+  static String get systemNotifications =>
+      '${AppConstants.chatApiBaseUrl}/notifications';
+  static String markSystemNotificationRead(String notificationId) =>
+      '${AppConstants.chatApiBaseUrl}/notifications/$notificationId/read';
   static const String getAllUsersOtherThanFriends =
       '/auth/api/v2/user/getAllUsersOtherThanFriends';
   static String blockUser(String userId) => '/social/api/v2/block/$userId';

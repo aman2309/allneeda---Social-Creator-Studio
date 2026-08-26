@@ -1,11 +1,14 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mr_amani_customer_app/core/error/failures.dart';
+import 'package:mr_amani_customer_app/features/notifications/data/models/system_notification_model.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/entities/notification.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/entities/notifications_list_result.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/repositories/notification_repository.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/usecases/delete_notification.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/usecases/get_notifications.dart';
+import 'package:mr_amani_customer_app/features/notifications/domain/usecases/get_system_notifications.dart';
+import 'package:mr_amani_customer_app/features/notifications/domain/usecases/mark_system_notification_read.dart';
 import 'package:mr_amani_customer_app/features/notifications/domain/usecases/update_notification.dart';
 import 'package:mr_amani_customer_app/features/notifications/presentation/providers/notification_provider.dart';
 
@@ -20,6 +23,8 @@ void main() {
         GetNotifications(repository),
         DeleteNotification(repository),
         UpdateNotification(repository),
+        GetSystemNotifications(repository),
+        MarkSystemNotificationRead(repository),
       );
     });
 
@@ -147,5 +152,30 @@ class _FakeNotificationRepository implements NotificationRepository {
         notificationId: existing.notificationId,
       ),
     );
+  }
+
+  @override
+  Future<Either<Failure, SystemNotificationsListResult>>
+      getSystemNotifications({
+    String category = 'all',
+    int page = 1,
+    int limit = 20,
+  }) async {
+    return Right(
+      const SystemNotificationsListResult(
+        notifications: [],
+        currentPage: 1,
+        totalPages: 1,
+        totalItems: 0,
+        hasNextPage: false,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, void>> markSystemNotificationRead(
+    String notificationId,
+  ) async {
+    return const Right(null);
   }
 }
