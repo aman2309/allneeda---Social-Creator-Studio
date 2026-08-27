@@ -125,7 +125,7 @@ dependencies:
   ffmpeg_kit_flutter_new: ^4.6.2
   
   # Audio Player
-  just_audio: ^0.9.36
+  just_audio: ^0.10.6
   audio_session: ^0.1.19
   
   # Audio Recording
