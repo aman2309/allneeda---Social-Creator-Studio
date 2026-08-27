@@ -86,7 +86,7 @@ dependencies:
   cached_network_image: ^3.4.1
 
   # Face detection for emotion (ML Kit)
-  google_mlkit_face_detection: ^0.13.1
+  google_mlkit_face_detection: ^0.15.1
 
   # Photo/Video Gallery Access
   photo_manager: ^3.8.3
